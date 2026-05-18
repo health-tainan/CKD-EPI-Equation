@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CKD eGFR 專業計算機</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 簡單的淡入動畫 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    /* 隱藏/顯示工具類別 */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-100 font-sans min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col md:flex-row">
+    
+    <!-- 左側：輸入表單區 -->
+    <div class="md:w-1/2 p-6 md:p-8 bg-white md:border-r border-slate-100">
+      <div class="mb-6 border-b border-slate-200 pb-4">
+        <h1 class="text-2xl font-bold text-slate-800 tracking-tight">CKD 腎功能評估</h1>
+        <p class="text-slate-500 text-sm mt-1">多公式整合計算機 (純網頁版)</p>
+      </div>
+
+      <div class="space-y-5">
+        <!-- 血清肌酸酐 Input -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">血清肌酸酐 (Scr)</label>
+          <div class="flex relative shadow-sm rounded-md">
+            <input type="number" id="input-scr" step="0.01" min="0" placeholder="例如: 1.2"
+              class="block w-full rounded-md border-slate-300 pl-3 pr-16 py-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm border transition-colors">
+            <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 sm:text-sm pointer-events-none">mg/dL</span>
+          </div>
+        </div>
+
+        <!-- 年齡 Input -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">年齡 (Age)</label>
+          <div class="flex relative shadow-sm rounded-md">
+            <input type="number" id="input-age" min="0" max="120" placeholder="例如: 65"
+              class="block w-full rounded-md border-slate-300 pl-3 pr-12 py-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm border transition-colors">
+            <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 sm:text-sm pointer-events-none">歲</span>
+          </div>
+        </div>
+
+         <!-- 體重 Input (Optional for CCr) -->
+         <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5 flex justify-between">
+            <span>體重 (Weight)</span>
+            <span class="text-xs font-normal text-slate-400">選填, 算CCr用</span>
+          </label>
+          <div class="flex relative shadow-sm rounded-md">
+            <input type="number" id="input-weight" min="0" step="0.1" placeholder="例如: 70.5"
+              class="block w-full rounded-md border-slate-300 pl-3 pr-12 py-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm border transition-colors bg-slate-50 focus:bg-white">
+            <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 sm:text-sm pointer-events-none">kg</span>
+          </div>
+        </div>
+
+        <!-- 性別 Radio -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">生理性別</label>
+          <div class="flex gap-4">
+            <label class="flex items-center cursor-pointer p-2 border rounded-md hover:bg-slate-50 transition-colors flex-1 justify-center has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+              <input type="radio" name="gender" value="male" checked class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 mr-2">
+              <span class="text-slate-700 text-sm font-medium">男性</span>
+            </label>
+            <label class="flex items-center cursor-pointer p-2 border rounded-md hover:bg-slate-50 transition-colors flex-1 justify-center has-[:checked]:border-pink-500 has-[:checked]:bg-pink-50">
+              <input type="radio" name="gender" value="female" class="h-4 w-4 text-pink-500 focus:ring-pink-400 border-slate-300 mr-2">
+              <span class="text-slate-700 text-sm font-medium">女性</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側：結果顯示區 -->
+    <div class="md:w-1/2 bg-slate-50 p-6 md:p-8 flex flex-col justify-center border-t md:border-t-0 md:border-l border-slate-200">
+      
+      <!-- 預設空狀態提示 -->
+      <div id="empty-state" class="h-full flex flex-col items-center justify-center text-slate-400 space-y-4 py-12">
+        <div class="bg-slate-100 p-4 rounded-full">
+          <svg class="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <p class="text-sm font-medium">請在左側輸入數值以檢視報告</p>
+        <ul class="text-xs text-slate-300 text-left list-disc pl-4 space-y-1">
+          <li>必填：血清肌酸酐 (Scr)</li>
+          <li>必填：年齡 (Age)</li>
+        </ul>
+      </div>
+
+      <!-- 計算結果顯示區 -->
+      <div id="result-state" class="hidden space-y-6 animate-fade-in">
+        
+        <!-- 主結果: CKD-EPI -->
+        <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 text-center">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">主要指標: eGFR (CKD-EPI 2021版)</h3>
+          <div class="flex items-baseline justify-center gap-1">
+            <span id="output-epi" class="text-5xl font-black text-slate-800">--</span>
+            <span class="text-xs text-slate-500 font-medium">mL/min/1.73m²</span>
+          </div>
+        </div>
+
+        <!-- 參考結果: MDRD & CCr -->
+        <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white p-3 rounded-lg shadow-sm border border-slate-100 text-center">
+              <h4 class="text-[10px] font-bold text-slate-400 uppercase">參考: MDRD 公式</h4>
+              <div id="output-mdrd" class="mt-1 font-semibold text-slate-700">--</div>
+            </div>
+            <div class="bg-white p-3 rounded-lg shadow-sm border border-slate-100 text-center">
+              <h4 class="text-[10px] font-bold text-slate-400 uppercase">參考: CCr (C-G)</h4>
+              <div id="output-ccr" class="mt-1 font-semibold text-slate-700">--</div>
+            </div>
+        </div>
+
+        <!-- 疾病分期與衛教 -->
+        <div id="stage-box" class="p-5 border-l-4 rounded-r-lg shadow-sm transition-colors duration-300">
+          <h4 id="output-stage" class="text-xl font-bold mb-1">--</h4>
+          <p id="output-desc" class="text-sm font-medium mb-3 opacity-90">--</p>
+          <div class="bg-white/50 p-3 rounded text-sm leading-relaxed border border-white/40">
+            <strong class="block mb-1 opacity-80">🏥 臨床建議：</strong>
+            <span id="output-advice">--</span>
+          </div>
+        </div>
+        
+        <p class="text-[10px] text-slate-400 text-center leading-tight mt-auto pt-4">
+          * 本計算工具僅供醫療專業人員參考或一般衛教使用。<br/>
+          不可取代醫師的親自診斷，醫療決策請以實際檢驗報告與主治醫師為準。
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // 取得輸入 DOM 元素
+    const inputScr = document.getElementById('input-scr');
+    const inputAge = document.getElementById('input-age');
+    const inputWeight = document.getElementById('input-weight');
+    const inputGenders = document.getElementsByName('gender');
+
+    // 取得輸出與切換狀態 DOM 元素
+    const emptyState = document.getElementById('empty-state');
+    const resultState = document.getElementById('result-state');
+    
+    const outputEpi = document.getElementById('output-epi');
+    const outputMdrd = document.getElementById('output-mdrd');
+    const outputCcr = document.getElementById('output-ccr');
+    const stageBox = document.getElementById('stage-box');
+    const outputStage = document.getElementById('output-stage');
+    const outputDesc = document.getElementById('output-desc');
+    const outputAdvice = document.getElementById('output-advice');
+
+    // 判斷 CKD 分期與取得衛教資訊
+    function getStageInfo(egfr) {
+      if (egfr >= 90) {
+        return {
+          stage: '第 1 期 (Stage 1)',
+          desc: '腎功能正常或偏高，但有腎臟實質傷害',
+          colorClass: 'bg-green-100 border-green-500 text-green-800',
+          advice: '建議：每半年定期追蹤，控制血壓與血糖，維持健康生活型態，避免濫用止痛藥。'
+        };
+      } else if (egfr >= 60) {
+        return {
+          stage: '第 2 期 (Stage 2)',
+          desc: '輕度慢性腎衰竭，伴有腎臟實質傷害',
+          colorClass: 'bg-blue-100 border-blue-500 text-blue-800',
+          advice: '建議：每半年定期追蹤，積極控制原發疾病（如糖尿病、高血壓），避免腎毒性藥物。'
+        };
+      } else if (egfr >= 45) {
+        return {
+          stage: '第 3a 期 (Stage 3a)',
+          desc: '中度慢性腎衰竭',
+          colorClass: 'bg-yellow-100 border-yellow-500 text-yellow-800',
+          advice: '建議：每三個月定期追蹤，由腎臟專科醫師評估，注意飲食蛋白質與鹽分攝取。'
+        };
+      } else if (egfr >= 30) {
+        return {
+          stage: '第 3b 期 (Stage 3b)',
+          desc: '中重度慢性腎衰竭',
+          colorClass: 'bg-orange-100 border-orange-500 text-orange-800',
+          advice: '建議：積極轉介腎臟科治療，嚴格控制飲食與血壓，防範心血管併發症及貧血。'
+        };
+      } else if (egfr >= 15) {
+        return {
+          stage: '第 4 期 (Stage 4)',
+          desc: '重度慢性腎衰竭',
+          colorClass: 'bg-red-100 border-red-500 text-red-800',
+          advice: '建議：需由腎臟團隊介入照護，準備腎臟替代療法（洗腎或換腎）的評估與血管建立。'
+        };
+      } else {
+        return {
+          stage: '第 5 期 (Stage 5)',
+          desc: '末期腎臟病變 (腎衰竭)',
+          colorClass: 'bg-red-200 border-red-600 text-red-900 font-bold',
+          advice: '建議：進入末期腎病照護階段，討論並開始執行透析治療（血液透析/腹膜透析）或腎臟移植。'
+        };
+      }
+    }
+
+    // 執行主要計算邏輯
+    function calculate() {
+      const scr = parseFloat(inputScr.value);
+      const age = parseInt(inputAge.value);
+      const weight = parseFloat(inputWeight.value);
+      
+      let gender = 'male';
+      for (const radio of inputGenders) {
+        if (radio.checked) {
+          gender = radio.value;
+          break;
+        }
+      }
+
+      // 如果未輸入或輸入無效數字，顯示空狀態
+      if (isNaN(scr) || isNaN(age) || scr <= 0 || age <= 0) {
+        emptyState.classList.remove('hidden');
+        resultState.classList.add('hidden');
+        return;
+      }
+
+      // 1. 計算 CKD-EPI 2021 公式
+      const kappa = gender === 'female' ? 0.7 : 0.9;
+      const alpha = gender === 'female' ? -0.241 : -0.302;
+      const cValue = gender === 'female' ? 1.012 : 1;
+
+      const minVal = Math.min(scr / kappa, 1);
+      const maxVal = Math.max(scr / kappa, 1);
+      
+      // 公式: 142 * min(Scr/κ, 1)^α * max(Scr/κ, 1)^-1.200 * 0.9938^Age * C
+      let epi = 142 * Math.pow(minVal, alpha) * Math.pow(maxVal, -1.200) * Math.pow(0.9938, age) * cValue;
+      epi = Math.round(epi * 10) / 10; // 取小數點後第一位
+
+      // 2. 計算 MDRD 簡化版公式
+      let mdrd = 175 * Math.pow(scr, -1.154) * Math.pow(age, -0.203);
+      if (gender === 'female') mdrd *= 0.742;
+      mdrd = Math.round(mdrd * 10) / 10;
+
+      // 3. 計算 Cockcroft-Gault (CCr)
+      let ccrDisplay = '<span class="text-slate-300 text-xs font-normal">需輸入體重</span>';
+      if (!isNaN(weight) && weight > 0) {
+        let ccr = ((140 - age) * weight) / (72 * scr);
+        if (gender === 'female') ccr *= 0.85;
+        ccr = Math.round(ccr * 10) / 10;
+        ccrDisplay = ccr;
+      }
+
+      // 取得分期資訊
+      const stageInfo = getStageInfo(epi);
+
+      // 更新畫面 UI
+      outputEpi.innerText = epi;
+      outputMdrd.innerText = mdrd;
+      outputCcr.innerHTML = ccrDisplay;
+
+      outputStage.innerText = stageInfo.stage;
+      outputDesc.innerText = stageInfo.desc;
+      outputAdvice.innerText = stageInfo.advice;
+
+      // 更新顏色 Class (先清除舊有顏色，再加入新顏色)
+      stageBox.className = `p-5 border-l-4 rounded-r-lg shadow-sm transition-colors duration-300 ${stageInfo.colorClass}`;
+
+      // 切換顯示狀態
+      emptyState.classList.add('hidden');
+      resultState.classList.remove('hidden');
+    }
+
+    // 綁定事件監聽器，當輸入改變時自動計算
+    inputScr.addEventListener('input', calculate);
+    inputAge.addEventListener('input', calculate);
+    inputWeight.addEventListener('input', calculate);
+    for (const radio of inputGenders) {
+      radio.addEventListener('change', calculate);
+    }
+
+  </script>
+</body>
+</html>
